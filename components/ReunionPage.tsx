@@ -40,9 +40,10 @@ const AVATAR_COLORS = ['#FFE45C', '#9EE0B8', '#FFB3C7', '#9CC8FF'];
 const MAX_IN_COLUMN = 9;
 
 const TIERS = [
-  { name: 'সিঙ্গারা লেভেল', note: 'এসেছো, এতেই সম্মান', amount: '৳ ৫০০', bg: '#FFFFFF' },
-  { name: 'বিরিয়ানি লেভেল', note: 'তোমার প্লেট + এক বন্ধুর প্লেট', amount: '৳ ১,০০০', bg: '#FFF6D6' },
-  { name: 'হেডস্যার লেভেল', note: 'ডিজে, সাজসজ্জা আর আজীবন কৃতজ্ঞতা', amount: '৳ ৫,০০০+', bg: '#FFE4EC' },
+  { name: 'ব্যাচমেট (প্রতি জন)', note: 'খাবার + টি-শার্ট', amount: '৳ ১,০০০', bg: '#FFF6D6' },
+  { name: 'অতিথি (প্রতি জন)', note: 'শুধু খাবার', amount: '৳ ৫০০', bg: '#FFFFFF' },
+  { name: 'শিশু (৫ বছরের বেশি)', note: 'খাবার', amount: '৳ ৫০০', bg: '#FFFFFF' },
+  { name: 'শিশু (৫ বছরের নিচে)', note: 'একদম ফ্রি!', amount: 'ফ্রি', bg: '#E4F5EA' },
 ];
 
 const ROUTINE = [

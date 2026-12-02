@@ -3,7 +3,24 @@
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { createPhotoUpload, loadMyMember, recordPhoto, saveMember, submitContribution, type ActionResult } from '@/app/actions';
-import { FORM_WALLETS, GROUP_LABEL, WALLET_LABEL, type Collector, type Group } from '@/lib/types';
+import { FEES, FORM_WALLETS, GROUP_LABEL, WALLET_LABEL, type Collector, type Group } from '@/lib/types';
+import { bn, bnMoney } from '@/lib/bn';
+
+function Counter({ label, sub, value, onChange, name }: { label: string; sub: string; value: number; onChange: (n: number) => void; name: string }) {
+  const btn: React.CSSProperties = { width: 36, height: 36, borderRadius: 999, border: '2px solid #1B2A4A', background: '#fff', fontSize: 18, fontWeight: 700, cursor: 'pointer', color: '#1B2A4A' };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '8px 4px', background: '#fff', border: '2px solid #1B2A4A', borderRadius: 12, textAlign: 'center' }}>
+      <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.2 }}>{label}</div>
+      <div className="muted3" style={{ fontSize: 12 }}>{sub}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <button type="button" style={btn} aria-label={`${label} কমাও`} onClick={() => onChange(Math.max(0, value - 1))}>−</button>
+        <span className="baloo" aria-live="polite" style={{ minWidth: 18, fontWeight: 800, fontSize: 18 }}>{bn(value)}</span>
+        <button type="button" style={btn} aria-label={`${label} বাড়াও`} onClick={() => onChange(Math.min(20, value + 1))}>+</button>
+      </div>
+      <input type="hidden" name={name} value={value} />
+    </div>
+  );
+}
 
 const LS_KEY = 'ssc06.me';
 
@@ -157,6 +174,16 @@ export function MemberSheet({ onClose, my }: { onClose: () => void; my: MyMember
 
 export function ChandaSheet({ onClose, collectors }: { onClose: () => void; collectors: Collector[] }) {
   const [state, action, pending] = useActionState(submitContribution, null);
+  const [guests, setGuests] = useState(0);
+  const [kidsOver5, setKidsOver5] = useState(0);
+  const [kidsUnder5, setKidsUnder5] = useState(0);
+  const total = FEES.member + guests * FEES.guest + kidsOver5 * FEES.kidOver5;
+  const [amount, setAmount] = useState(String(FEES.member));
+  const [amountTouched, setAmountTouched] = useState(false);
+  useEffect(() => {
+    if (!amountTouched) setAmount(String(total));
+  }, [total, amountTouched]);
+
   return (
     <Sheet kicker="চাঁদা কালেকশন" title="টাকা পাঠিয়েছি" onClose={onClose}>
       {state?.ok ? (
@@ -187,8 +214,22 @@ export function ChandaSheet({ onClose, collectors }: { onClose: () => void; coll
               </select>
             </label>
           )}
+          <div className="field">
+            <span style={{ fontSize: 14, fontWeight: 600 }}>সাথে কে কে আসছে?</span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+              <Counter label="অতিথি" sub="৳৫০০" value={guests} onChange={setGuests} name="guests" />
+              <Counter label="শিশু ৫+ বছর" sub="৳৫০০" value={kidsOver5} onChange={setKidsOver5} name="kids_over5" />
+              <Counter label="শিশু ৫ এর নিচে" sub="ফ্রি" value={kidsUnder5} onChange={setKidsUnder5} name="kids_under5" />
+            </div>
+          </div>
+          <div className="card" style={{ padding: '10px 14px', fontSize: 15, lineHeight: 1.6 }}>
+            তুমি ৳{bn(FEES.member)}
+            {guests > 0 && ` + অতিথি ${bn(guests)} × ৳${bn(FEES.guest)}`}
+            {kidsOver5 > 0 && ` + শিশু ${bn(kidsOver5)} × ৳${bn(FEES.kidOver5)}`}
+            {' '}= <b className="baloo" style={{ fontSize: 20 }}>৳ {bnMoney(total)}</b>
+          </div>
           <div className="row2">
-            <label className="field"><span>টাকা (৳) *</span><input className="input" name="amount" required inputMode="numeric" maxLength={12} placeholder="১০০০" /></label>
+            <label className="field"><span>পাঠানো টাকা (৳) *</span><input className="input" name="amount" required inputMode="numeric" maxLength={12} value={amount} onChange={(e) => { setAmountTouched(true); setAmount(e.target.value); }} /></label>
             <label className="field"><span>TrxID</span><input className="input" name="trx_id" maxLength={60} placeholder="যেমন: 9ABC1DEF2G" /></label>
           </div>
           <Msg state={state} />

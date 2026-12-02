@@ -76,3 +76,8 @@ on conflict (id) do nothing;
 -- v2: multiple bKash collectors; record which collector received each চাঁদা
 alter table settings add column if not exists bkash_collectors jsonb not null default '[]'::jsonb;
 alter table contributions add column if not exists collector text check (char_length(collector) <= 80);
+
+-- v3: fixed fees — record guests and children per payment (for food / T-shirt headcount)
+alter table contributions add column if not exists guests int not null default 0 check (guests between 0 and 20);
+alter table contributions add column if not exists kids_over5 int not null default 0 check (kids_over5 between 0 and 20);
+alter table contributions add column if not exists kids_under5 int not null default 0 check (kids_under5 between 0 and 20);

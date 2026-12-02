@@ -78,3 +78,6 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** Payment methods offered in the চাঁদা form (collection is bKash-only, plus hand cash). */
 export const FORM_WALLETS: Wallet[] = ['bkash', 'cash'];
+
+/** চাঁদা rates (৳). Batchmate: food + T-shirt. Guest: food only. Child over 5: food. Under 5: free. */
+export const FEES = { member: 1000, guest: 500, kidOver5: 500, kidUnder5: 0 } as const;

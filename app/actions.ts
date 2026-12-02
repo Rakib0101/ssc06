@@ -13,7 +13,8 @@ const WALLETS: Wallet[] = ['bkash', 'cash'];
 
 const str = (v: FormDataEntryValue | null, max: number) => String(v ?? '').trim().slice(0, max);
 const opt = (v: FormDataEntryValue | null, max: number) => str(v, max) || null;
-const normPhone = (v: string) => toLatinDigits(v).replace(/[^\d+]/g, '');
+const count = (v: FormDataEntryValue | null) => Math.min(20, Math.max(0, parseInt(String(v ?? '0'), 10) || 0));
+const normPhone =(v: string) => toLatinDigits(v).replace(/[^\d+]/g, '');
 
 /** RSVP / directory entry. New phone → insert. Existing phone → update only with the matching edit token. */
 export async function saveMember(
@@ -101,6 +102,9 @@ export async function submitContribution(_prev: ActionResult | null, fd: FormDat
     roll: opt(fd.get('roll'), 20),
     trx_id: opt(fd.get('trx_id'), 60),
     collector: opt(fd.get('collector'), 80),
+    guests: count(fd.get('guests')),
+    kids_over5: count(fd.get('kids_over5')),
+    kids_under5: count(fd.get('kids_under5')),
   });
   if (error) {
     console.error('submitContribution', error);

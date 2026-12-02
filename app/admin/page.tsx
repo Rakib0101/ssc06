@@ -3,7 +3,7 @@ import { isAdmin } from '@/lib/admin';
 import { db, publicPhotoUrl } from '@/lib/supabase';
 import { getSettings } from '@/lib/data';
 import { bnMoney } from '@/lib/bn';
-import { GROUP_LABEL, WALLET_LABEL, type Group, type Wallet } from '@/lib/types';
+import { FEES, GROUP_LABEL, WALLET_LABEL, type Group, type Wallet } from '@/lib/types';
 import LoginForm from './LoginForm';
 import {
   deleteContribution, deleteMember, deletePhoto, logout, saveSettings,
@@ -41,6 +41,9 @@ export default async function AdminPage() {
   const ms = members.data ?? [];
   const verifiedSum = cs.filter((c) => c.status === 'verified').reduce((a, c) => a + c.amount, 0);
   const pendingC = cs.filter((c) => c.status === 'pending').length;
+  const paid = cs.filter((c) => c.status === 'verified');
+  const sumOf = (k: 'guests' | 'kids_over5' | 'kids_under5') => paid.reduce((a, c) => a + (c[k] ?? 0), 0);
+  const head = { members: paid.length, guests: sumOf('guests'), over5: sumOf('kids_over5'), under5: sumOf('kids_under5') };
   const pendingP = ps.filter((p) => !p.approved).length;
 
   return (
@@ -57,6 +60,13 @@ export default async function AdminPage() {
         <div><b>{ms.filter((m) => m.coming && !m.hidden).length}</b> জন আসছে · মোট {ms.length} এন্ট্রি</div>
         <div>যাচাইকৃত চাঁদা: <b>৳ {bnMoney(verifiedSum)}</b> (+ অফলাইন ৳ {bnMoney(settings.fund_offline)})</div>
         <div>অপেক্ষমাণ: <b>{pendingC}</b> চাঁদা, <b>{pendingP}</b> ছবি</div>
+      </div>
+
+      <div className="card" style={{ padding: 16, display: 'flex', gap: 24, flexWrap: 'wrap', background: '#FFF6D6' }}>
+        <div className="baloo" style={{ fontWeight: 800 }}>যাচাইকৃত পেমেন্ট অনুযায়ী হিসাব:</div>
+        <div>টি-শার্ট: <b>{head.members}</b></div>
+        <div>খাবার প্লেট: <b>{head.members + head.guests + head.over5}</b> <span className="muted3">(ব্যাচমেট {head.members} + অতিথি {head.guests} + শিশু ৫+ {head.over5})</span></div>
+        <div>৫ এর নিচে শিশু (ফ্রি): <b>{head.under5}</b></div>
       </div>
 
       {/* Settings */}
@@ -99,7 +109,18 @@ export default async function AdminPage() {
                   <td>{fmtDate(c.created_at)}</td>
                   <td>{c.name}{c.roll ? ` · ${c.roll}` : ''}</td>
                   <td>{WALLET_LABEL[c.wallet as Wallet] ?? c.wallet}{c.collector ? ' → ' + c.collector : ''}</td>
-                  <td><b>{c.amount.toLocaleString('en-IN')}</b></td>
+                  <td>
+                    <b>{c.amount.toLocaleString('en-IN')}</b>
+                    {(() => {
+                      const expected = FEES.member + FEES.guest * (c.guests ?? 0) + FEES.kidOver5 * (c.kids_over5 ?? 0);
+                      return (
+                        <div className="muted3" style={{ fontSize: 12 }}>
+                          অতিথি {c.guests ?? 0} · শিশু৫+ {c.kids_over5 ?? 0} · শিশু&lt;৫ {c.kids_under5 ?? 0}
+                          {c.amount !== expected && <div style={{ color: '#D6453D', fontWeight: 700 }}>হওয়ার কথা ৳{expected.toLocaleString('en-IN')}</div>}
+                        </div>
+                      );
+                    })()}
+                  </td>
                   <td style={{ fontFamily: 'monospace' }}>{c.trx_id}</td>
                   <td>{c.status}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
