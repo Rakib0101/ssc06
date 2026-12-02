@@ -29,6 +29,20 @@ const num = (v: FormDataEntryValue | null) => {
 };
 const s = (v: FormDataEntryValue | null) => String(v ?? '').trim();
 
+/** Parses lines like "Sohel(01674435353)", "Md.Rasel01832798407", "সোনিয়া 01687214249". */
+function parseCollectors(text: string) {
+  return text
+    .split(/\r?\n/)
+    .map((line) => toLatinDigits(line.trim()))
+    .filter(Boolean)
+    .map((line) => {
+      const m = line.match(/^(.*?)[\s,:\-(]*((?:\+?88)?01[\d\s-]{9,13})\)?\s*$/);
+      if (!m) return null;
+      return { name: m[1].trim(), number: m[2].replace(/[^\d+]/g, '') };
+    })
+    .filter((c): c is { name: string; number: string } => Boolean(c && c.name && c.number));
+}
+
 export async function saveSettings(fd: FormData) {
   await requireAdmin();
   const local = s(fd.get('event_at')); // "YYYY-MM-DDTHH:mm" in Bangladesh time
@@ -43,9 +57,7 @@ export async function saveSettings(fd: FormData) {
     fund_offline: num(fd.get('fund_offline')) ?? 0,
     organizers: s(fd.get('organizers')),
     contact_phone: s(fd.get('contact_phone')),
-    bkash: s(fd.get('bkash')),
-    nagad: s(fd.get('nagad')),
-    rocket: s(fd.get('rocket')),
+    bkash_collectors: parseCollectors(s(fd.get('bkash_collectors'))),
     updated_at: new Date().toISOString(),
   };
   const { error } = await db().from('settings').update(row).eq('id', 1);

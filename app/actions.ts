@@ -9,7 +9,7 @@ import type { Group, Wallet } from '@/lib/types';
 export type ActionResult<T = undefined> = { ok: true; data?: T; message: string } | { ok: false; message: string };
 
 const GROUPS: Group[] = ['science', 'commerce', 'arts'];
-const WALLETS: Wallet[] = ['bkash', 'nagad', 'rocket', 'cash', 'other'];
+const WALLETS: Wallet[] = ['bkash', 'cash'];
 
 const str = (v: FormDataEntryValue | null, max: number) => String(v ?? '').trim().slice(0, max);
 const opt = (v: FormDataEntryValue | null, max: number) => str(v, max) || null;
@@ -100,6 +100,7 @@ export async function submitContribution(_prev: ActionResult | null, fd: FormDat
     amount,
     roll: opt(fd.get('roll'), 20),
     trx_id: opt(fd.get('trx_id'), 60),
+    collector: opt(fd.get('collector'), 80),
   });
   if (error) {
     console.error('submitContribution', error);

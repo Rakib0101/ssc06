@@ -108,11 +108,8 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
 
   // ----- চাঁদা
   const pct = settings.fund_goal > 0 ? Math.min(100, Math.round((fund.raised / settings.fund_goal) * 100)) : 0;
-  const wallets = [
-    { key: 'bkash', name: 'বিকাশ', short: 'বি', color: '#C2185B', number: settings.bkash },
-    { key: 'nagad', name: 'নগদ', short: 'ন', color: '#C2410C', number: settings.nagad },
-    { key: 'rocket', name: 'রকেট', short: 'র', color: '#6B21A8', number: settings.rocket },
-  ];
+  const collectors = settings.bkash_collectors ?? [];
+  const prettyPhone = (n: string) => bn(n.replace(/^(\+?88)?(01\d{3})(\d{6})$/, '$2-$3'));
   const [copied, setCopied] = useState('');
   const copy = async (key: string, num: string) => {
     try {
@@ -348,20 +345,25 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
           ))}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {wallets.map((w) => (
-            <div key={w.key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', background: '#1B2A4A', color: '#FFFDF5', borderRadius: 12 }}>
-              <div className="baloo" style={{ width: 42, height: 42, flex: 'none', borderRadius: 10, background: w.color, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15 }}>{w.short}</div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, color: '#C4CADB' }}>{w.name} · পার্সোনাল</div>
-                <div style={{ fontWeight: 700, fontSize: 17, letterSpacing: '0.03em' }}>{w.number ? bn(w.number) : 'শীঘ্রই দেওয়া হবে'}</div>
-              </div>
-              {w.number && (
-                <button onClick={() => copy(w.key, w.number)} style={{ minHeight: 44, padding: '0 14px', borderRadius: 10, border: '1.5px solid #FFFDF5', background: 'transparent', color: '#FFFDF5', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
-                  {copied === w.key ? 'কপি হয়েছে!' : 'কপি'}
+          <div className="baloo" style={{ fontWeight: 700, fontSize: 16 }}>শুধু বিকাশে চাঁদা নেওয়া হচ্ছে — যেকোনো একজনকে পাঠাও:</div>
+          {collectors.length === 0 && (
+            <div style={{ padding: 12, background: '#1B2A4A', color: '#FFFDF5', borderRadius: 12, fontWeight: 600 }}>বিকাশ নাম্বার শীঘ্রই দেওয়া হবে</div>
+          )}
+          {collectors.map((w, i) => {
+            const key = 'c' + i;
+            return (
+              <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', background: '#1B2A4A', color: '#FFFDF5', borderRadius: 12 }}>
+                <div className="baloo" aria-hidden="true" style={{ width: 42, height: 42, flex: 'none', borderRadius: 10, background: '#C2185B', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15 }}>বি</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13, color: '#C4CADB' }}>বিকাশ · {w.name}</div>
+                  <div style={{ fontWeight: 700, fontSize: 17, letterSpacing: '0.03em' }}>{prettyPhone(w.number)}</div>
+                </div>
+                <button onClick={() => copy(key, w.number)} aria-label={w.name + '-এর বিকাশ নাম্বার কপি করো'} style={{ minHeight: 44, padding: '0 14px', borderRadius: 10, border: '1.5px solid #FFFDF5', background: 'transparent', color: '#FFFDF5', fontWeight: 600, fontSize: 14, cursor: 'pointer' }}>
+                  {copied === key ? 'কপি হয়েছে!' : 'কপি'}
                 </button>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
         <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>রেফারেন্সে লিখো: <b>তোমার নাম + এসএসসি রোল</b> — যাতে ক্যাশিয়ারকে গোয়েন্দাগিরি করতে না হয়।</p>
         <button className="btn btn-yellow" onClick={() => setSheet('chanda')}>টাকা পাঠিয়েছি — জানিয়ে দাও</button>
@@ -438,7 +440,7 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
       </footer>
 
       {sheet === 'member' && <MemberSheet onClose={() => setSheet(null)} my={my} />}
-      {sheet === 'chanda' && <ChandaSheet onClose={() => setSheet(null)} />}
+      {sheet === 'chanda' && <ChandaSheet onClose={() => setSheet(null)} collectors={collectors} />}
       {sheet === 'photo' && <PhotoSheet onClose={() => setSheet(null)} storage={storage} />}
     </main>
   );

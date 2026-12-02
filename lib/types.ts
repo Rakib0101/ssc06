@@ -15,6 +15,12 @@ export interface Settings {
   bkash: string;
   nagad: string;
   rocket: string;
+  bkash_collectors: Collector[];
+}
+
+export interface Collector {
+  name: string;
+  number: string;
 }
 
 export interface PublicMember {
@@ -67,4 +73,8 @@ export const DEFAULT_SETTINGS: Settings = {
   bkash: '',
   nagad: '',
   rocket: '',
+  bkash_collectors: [],
 };
+
+/** Payment methods offered in the চাঁদা form (collection is bKash-only, plus hand cash). */
+export const FORM_WALLETS: Wallet[] = ['bkash', 'cash'];

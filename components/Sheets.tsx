@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { createPhotoUpload, loadMyMember, recordPhoto, saveMember, submitContribution, type ActionResult } from '@/app/actions';
-import { GROUP_LABEL, WALLET_LABEL, type Group, type Wallet } from '@/lib/types';
+import { FORM_WALLETS, GROUP_LABEL, WALLET_LABEL, type Collector, type Group } from '@/lib/types';
 
 const LS_KEY = 'ssc06.me';
 
@@ -155,7 +155,7 @@ export function MemberSheet({ onClose, my }: { onClose: () => void; my: MyMember
   );
 }
 
-export function ChandaSheet({ onClose }: { onClose: () => void }) {
+export function ChandaSheet({ onClose, collectors }: { onClose: () => void; collectors: Collector[] }) {
   const [state, action, pending] = useActionState(submitContribution, null);
   return (
     <Sheet kicker="চাঁদা কালেকশন" title="টাকা পাঠিয়েছি" onClose={onClose}>
@@ -167,7 +167,7 @@ export function ChandaSheet({ onClose }: { onClose: () => void }) {
       ) : (
         <form action={action} className="form">
           <Honeypot />
-          <p className="muted" style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>বিকাশ/নগদ/রকেটে পাঠানোর পর এখানে জানাও। ক্যাশিয়ার মিলিয়ে দেখলে হিসাবে যোগ হবে।</p>
+          <p className="muted" style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>বিকাশে পাঠানোর পর এখানে জানাও। ক্যাশিয়ার মিলিয়ে দেখলে হিসাবে যোগ হবে।</p>
           <div className="row2">
             <label className="field"><span>নাম *</span><input className="input" name="name" required maxLength={80} autoComplete="name" /></label>
             <label className="field"><span>এসএসসি রোল</span><input className="input" name="roll" maxLength={20} inputMode="numeric" /></label>
@@ -175,9 +175,18 @@ export function ChandaSheet({ onClose }: { onClose: () => void }) {
           <label className="field">
             <span>কিভাবে পাঠিয়েছো *</span>
             <select className="select" name="wallet" required defaultValue="bkash">
-              {(Object.keys(WALLET_LABEL) as Wallet[]).map((w) => <option key={w} value={w}>{WALLET_LABEL[w]}</option>)}
+              {FORM_WALLETS.map((w) => <option key={w} value={w}>{WALLET_LABEL[w]}</option>)}
             </select>
           </label>
+          {collectors.length > 0 && (
+            <label className="field">
+              <span>কাকে পাঠিয়েছো *</span>
+              <select className="select" name="collector" required defaultValue="">
+                <option value="" disabled>বেছে নাও</option>
+                {collectors.map((c) => <option key={c.number} value={c.name}>{c.name} ({c.number})</option>)}
+              </select>
+            </label>
+          )}
           <div className="row2">
             <label className="field"><span>টাকা (৳) *</span><input className="input" name="amount" required inputMode="numeric" maxLength={12} placeholder="১০০০" /></label>
             <label className="field"><span>TrxID</span><input className="input" name="trx_id" maxLength={60} placeholder="যেমন: 9ABC1DEF2G" /></label>

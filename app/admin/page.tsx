@@ -77,11 +77,11 @@ export default async function AdminPage() {
             <label className="field"><span>যোগাযোগের ফোন</span><input className="input" name="contact_phone" defaultValue={settings.contact_phone} /></label>
           </div>
           <label className="field"><span>আয়োজকদের নাম</span><input className="input" name="organizers" defaultValue={settings.organizers} /></label>
-          <div className="row2">
-            <label className="field"><span>বিকাশ নাম্বার</span><input className="input" name="bkash" defaultValue={settings.bkash} /></label>
-            <label className="field"><span>নগদ নাম্বার</span><input className="input" name="nagad" defaultValue={settings.nagad} /></label>
-            <label className="field"><span>রকেট নাম্বার</span><input className="input" name="rocket" defaultValue={settings.rocket} /></label>
-          </div>
+          <label className="field">
+            <span>বিকাশ কালেক্টর (প্রতি লাইনে একজন: নাম নাম্বার)</span>
+            <textarea className="input" name="bkash_collectors" rows={5} style={{ padding: 12, fontFamily: 'inherit' }}
+              defaultValue={settings.bkash_collectors.map((c) => c.name + ' ' + c.number).join('\n')} placeholder={'সোহেল 01XXXXXXXXX\nসোনিয়া 01XXXXXXXXX'} />
+          </label>
           <button className="btn btn-navy">সেভ করো</button>
         </form>
       </details>
@@ -91,14 +91,14 @@ export default async function AdminPage() {
         <h2 className="h2" style={{ fontSize: 22, marginBottom: 8 }}>চাঁদা</h2>
         <div className="tbl">
           <table>
-            <thead><tr><th>সময়</th><th>নাম / রোল</th><th>মাধ্যম</th><th>৳</th><th>TrxID</th><th>স্ট্যাটাস</th><th></th></tr></thead>
+            <thead><tr><th>সময়</th><th>নাম / রোল</th><th>মাধ্যম → কালেক্টর</th><th>৳</th><th>TrxID</th><th>স্ট্যাটাস</th><th></th></tr></thead>
             <tbody>
               {cs.length === 0 && <tr><td colSpan={7}>এখনো কিছু আসেনি।</td></tr>}
               {cs.map((c) => (
                 <tr key={c.id} style={{ background: c.status === 'pending' ? '#FFF6D6' : undefined, opacity: c.status === 'rejected' ? 0.5 : 1 }}>
                   <td>{fmtDate(c.created_at)}</td>
                   <td>{c.name}{c.roll ? ` · ${c.roll}` : ''}</td>
-                  <td>{WALLET_LABEL[c.wallet as Wallet] ?? c.wallet}</td>
+                  <td>{WALLET_LABEL[c.wallet as Wallet] ?? c.wallet}{c.collector ? ' → ' + c.collector : ''}</td>
                   <td><b>{c.amount.toLocaleString('en-IN')}</b></td>
                   <td style={{ fontFamily: 'monospace' }}>{c.trx_id}</td>
                   <td>{c.status}</td>

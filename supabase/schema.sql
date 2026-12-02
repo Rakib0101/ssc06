@@ -72,3 +72,7 @@ alter table photos enable row level security;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('photos', 'photos', true, 10485760, array['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'])
 on conflict (id) do nothing;
+
+-- v2: multiple bKash collectors; record which collector received each চাঁদা
+alter table settings add column if not exists bkash_collectors jsonb not null default '[]'::jsonb;
+alter table contributions add column if not exists collector text check (char_length(collector) <= 80);
