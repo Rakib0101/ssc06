@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bn, bnMoney } from '@/lib/bn';
 import { FundSummary, GROUP_LABEL, Group, PublicMember, PublicPhoto, Settings } from '@/lib/types';
 import { ChandaSheet, MemberSheet, PhotoSheet, useMyMember } from './Sheets';
@@ -69,6 +69,7 @@ interface Props {
 
 export default function ReunionPage({ settings, members, fund, photos, storage }: Props) {
   const [sheet, setSheet] = useState<SheetKind>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
   const my = useMyMember();
 
   // ----- countdown + rotating চিরকুট (client-only clock avoids hydration mismatch)
@@ -440,9 +441,9 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
         <div className="baloo" style={{ fontWeight: 600, fontSize: 15, color: '#FFE45C' }}>অনুষ্ঠান শেষে এই সাইট নিজে নিজে ধ্বংস হয়ে যাবে। (না, আসলে না। মনে হয়।)</div>
       </footer>
 
-      {sheet === 'member' && <MemberSheet onClose={() => setSheet(null)} my={my} />}
-      {sheet === 'chanda' && <ChandaSheet onClose={() => setSheet(null)} collectors={collectors} />}
-      {sheet === 'photo' && <PhotoSheet onClose={() => setSheet(null)} storage={storage} />}
+      {sheet === 'member' && <MemberSheet onClose={closeSheet} my={my} />}
+      {sheet === 'chanda' && <ChandaSheet onClose={closeSheet} collectors={collectors} />}
+      {sheet === 'photo' && <PhotoSheet onClose={closeSheet} storage={storage} />}
     </main>
   );
 }
