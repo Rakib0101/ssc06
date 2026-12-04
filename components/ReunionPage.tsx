@@ -129,7 +129,7 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     return members.filter(
-      (a) => !s || [a.name, a.nick, a.city, a.work, a.phone, GROUP_LABEL[a.grp]].filter(Boolean).join(' ').toLowerCase().includes(s)
+      (a) => !s || [a.name, a.nick, a.city, a.work, a.phone, (a.grp && GROUP_LABEL[a.grp])].filter(Boolean).join(' ').toLowerCase().includes(s)
     );
   }, [q, members]);
   const visible = showAll || q ? filtered : filtered.slice(0, 12);
@@ -387,7 +387,7 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
                   <span style={{ fontWeight: 700, fontSize: 16 }}>{a.name}</span>
                   {a.nick && <span className="galada" style={{ fontSize: 16, color: '#D6453D' }}>“{a.nick}”</span>}
                 </div>
-                <div className="muted3" style={{ fontSize: 14 }}>{[a.work, a.city, GROUP_LABEL[a.grp]].filter(Boolean).join(' · ')}</div>
+                <div className="muted3" style={{ fontSize: 14 }}>{[a.work, a.city, (a.grp && GROUP_LABEL[a.grp])].filter(Boolean).join(' · ')}</div>
                 {a.phone ? (
                   <a href={`tel:${a.phone}`} style={{ fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>{bn(a.phone)}</a>
                 ) : (

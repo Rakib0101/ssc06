@@ -16,7 +16,7 @@ const opt = (v: FormDataEntryValue | null, max: number) => str(v, max) || null;
 const count = (v: FormDataEntryValue | null) => Math.min(20, Math.max(0, parseInt(String(v ?? '0'), 10) || 0));
 const normPhone =(v: string) => toLatinDigits(v).replace(/[^\d+]/g, '');
 
-/** RSVP / directory entry. New phone → insert. Existing phone → update only with the matching edit token. */
+/** RSVP / directory entry. Only name is required. Updates need the edit token saved in the member's browser. */
 export async function saveMember(
   _prev: ActionResult<{ id: string; token: string }> | null,
   fd: FormData
@@ -24,11 +24,11 @@ export async function saveMember(
   if (str(fd.get('website'), 100)) return { ok: true, message: 'ধন্যবাদ!' }; // honeypot
 
   const name = str(fd.get('name'), 80);
-  const phone = normPhone(str(fd.get('phone'), 25));
-  const grp = str(fd.get('grp'), 20) as Group;
+  const phone = normPhone(str(fd.get('phone'), 25)) || null;
+  const grpRaw = str(fd.get('grp'), 20) as Group;
+  const grp = GROUPS.includes(grpRaw) ? grpRaw : null;
   if (!name) return { ok: false, message: 'নামটা তো লিখতে হবে!' };
-  if (phone.replace(/\D/g, '').length < 7) return { ok: false, message: 'সঠিক ফোন নাম্বার দাও।' };
-  if (!GROUPS.includes(grp)) return { ok: false, message: 'বিভাগ বেছে নাও।' };
+  if (phone && phone.replace(/\D/g, '').length < 7) return { ok: false, message: 'সঠিক ফোন নাম্বার দাও, অথবা ঘরটা খালি রাখো।' };
 
   const row = {
     name,

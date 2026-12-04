@@ -27,8 +27,8 @@ export interface PublicMember {
   id: string;
   name: string;
   nick: string | null;
-  grp: Group;
-  phone: string | null; // null when the member chose to hide it
+  grp: Group | null; // null when not given
+  phone: string | null; // null when not given or the member chose to hide it
   city: string | null;
   work: string | null;
   coming: boolean;

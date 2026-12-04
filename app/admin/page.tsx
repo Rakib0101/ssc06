@@ -167,9 +167,9 @@ export default async function AdminPage() {
               {ms.map((m) => (
                 <tr key={m.id} style={{ opacity: m.hidden ? 0.5 : 1 }}>
                   <td>{m.name}{m.nick ? ` “${m.nick}”` : ''}</td>
-                  <td>{GROUP_LABEL[m.grp as Group]}</td>
+                  <td>{m.grp ? GROUP_LABEL[m.grp as Group] : "—"}</td>
                   <td>{m.roll}</td>
-                  <td>{m.phone}{m.show_phone ? '' : ' (লুকানো)'}</td>
+                  <td>{m.phone ? <>{m.phone}{m.show_phone ? "" : " (লুকানো)"}</> : "—"}</td>
                   <td>{[m.work, m.city].filter(Boolean).join(' · ')}</td>
                   <td>{m.coming ? 'হ্যাঁ' : 'না'}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>

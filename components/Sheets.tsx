@@ -101,7 +101,7 @@ const Honeypot = () => (
 );
 
 type MemberRow = {
-  id: string; name: string; nick: string | null; grp: Group; roll: string | null; phone: string;
+  id: string; name: string; nick: string | null; grp: Group | null; roll: string | null; phone: string | null;
   city: string | null; work: string | null; coming: boolean; show_phone: boolean;
 };
 
@@ -154,22 +154,25 @@ export function MemberSheet({ onClose, my }: { onClose: () => void; my: MyMember
             <label className="field"><span>এসএসসি রোল</span><input className="input" name="roll" maxLength={20} inputMode="numeric" defaultValue={e?.roll ?? ''} /></label>
           </div>
           <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="field">
-            <legend style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>বিভাগ *</legend>
+            <legend style={{ fontSize: 14, fontWeight: 600, marginBottom: 6 }}>বিভাগ</legend>
             <div className="chips">
-              {(Object.keys(GROUP_LABEL) as Group[]).map((g, i) => (
+              {(Object.keys(GROUP_LABEL) as Group[]).map((g) => (
                 <label className="chip" key={g}>
-                  <input type="radio" name="grp" value={g} required defaultChecked={e ? e.grp === g : i === 0} />
+                  <input type="radio" name="grp" value={g} defaultChecked={e?.grp === g} />
                   <span>{GROUP_LABEL[g]}</span>
                 </label>
               ))}
             </div>
           </fieldset>
-          <label className="field"><span>মোবাইল নাম্বার *</span><input className="input" name="phone" required type="tel" maxLength={25} defaultValue={e?.phone} placeholder="০১XXXXXXXXX" autoComplete="tel" /></label>
+          <label className="field"><span>মোবাইল নাম্বার</span><input className="input" name="phone" type="tel" maxLength={25} defaultValue={e?.phone ?? ''} placeholder="০১XXXXXXXXX" autoComplete="tel" /></label>
           <div className="row2">
             <label className="field"><span>পেশা</span><input className="input" name="work" maxLength={60} defaultValue={e?.work ?? ''} placeholder="যেমন: ডাক্তার" /></label>
             <label className="field"><span>শহর</span><input className="input" name="city" maxLength={60} defaultValue={e?.city ?? ''} placeholder="যেমন: ঢাকা" /></label>
           </div>
           <label className="check"><input type="checkbox" name="show_phone" defaultChecked={e ? e.show_phone : true} /> বন্ধুদের খাতায় আমার নাম্বার দেখাও</label>
+          <p className="muted3" style={{ fontSize: 13, margin: 0 }}>
+            শুধু নাম দিলেই চলবে। ফোন নাম্বার ও বাকি তথ্য পরে যেকোনো সময় এই ফোন/ব্রাউজার থেকে “আমার হাজিরা আপডেট করো” চেপে যোগ বা বদল করতে পারবে।
+          </p>
           <Msg state={state} />
           <button className="btn btn-navy" disabled={pending}>{pending ? 'সেভ হচ্ছে…' : e ? 'আপডেট করো' : 'হাজিরা খাতায় নাম তোলো'}</button>
         </form>

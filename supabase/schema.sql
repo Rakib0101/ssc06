@@ -81,3 +81,8 @@ alter table contributions add column if not exists collector text check (char_le
 alter table contributions add column if not exists guests int not null default 0 check (guests between 0 and 20);
 alter table contributions add column if not exists kids_over5 int not null default 0 check (kids_over5 between 0 and 20);
 alter table contributions add column if not exists kids_under5 int not null default 0 check (kids_under5 between 0 and 20);
+
+-- v4: only name is required for the হাজিরা খাতা; phone and বিভাগ can be added later
+-- (the unique index on phone still applies, but Postgres allows many NULLs)
+alter table members alter column phone drop not null;
+alter table members alter column grp drop not null;
