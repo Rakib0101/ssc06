@@ -37,7 +37,7 @@ export async function getPhotos(): Promise<PublicPhoto[]> {
     .select('id,path,caption')
     .eq('approved', true)
     .order('created_at', { ascending: false })
-    .limit(60);
+    .limit(300);
   if (error) {
     console.error('photos', error.message);
     return [];

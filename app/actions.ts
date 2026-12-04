@@ -136,15 +136,16 @@ export async function createPhotoUpload(contentType: string, size: number): Prom
   return { ok: true, data: { path: data.path, token: data.token }, message: '' };
 }
 
-/** Step 2: record the uploaded photo (pending organizer approval). */
+/** Step 2: record the uploaded photo. It goes straight into the album; organizers can delete it from /admin. */
 export async function recordPhoto(path: string, caption: string, uploader: string): Promise<ActionResult> {
   if (!/^uploads\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.[a-z]+$/.test(path)) return { ok: false, message: 'ভুল ফাইল।' };
   const { error } = await db()
     .from('photos')
-    .insert({ path, caption: caption.trim().slice(0, 80) || null, uploader: uploader.trim().slice(0, 80) || null });
+    .insert({ path, approved: true, caption: caption.trim().slice(0, 80) || null, uploader: uploader.trim().slice(0, 80) || null });
   if (error) {
     console.error('recordPhoto', error);
     return { ok: false, message: 'সেভ করা গেলো না।' };
   }
-  return { ok: true, message: 'ছবি পেয়েছি! আয়োজকরা দেখে অ্যালবামে তুলে দেবে।' };
+  revalidatePath('/');
+  return { ok: true, message: 'ছবি অ্যালবামে উঠে গেছে! নিচে স্মৃতির অ্যালবামে দেখো।' };
 }

@@ -7,8 +7,8 @@ Reunion site for the SSC 2006 batch. Next.js (App Router) on Vercel + Supabase (
 - **হাজিরা খাতা** — RSVP with a live per-বিভাগ chart
 - **বন্ধুদের খাতা** — searchable batch directory (members can hide their phone; edit from the same browser)
 - **চাঁদা** — members report payments (bKash/Nagad/Rocket + TrxID); organizers verify in `/admin`
-- **স্মৃতির অ্যালবাম** — photo uploads straight to Supabase Storage; organizers approve in `/admin`
-- **/admin** — edit event info (venue, time, wallet numbers, goal), verify চাঁদা, approve photos, manage members
+- **স্মৃতির অ্যালবাম** — photo uploads go straight into a 2×2 slider; organizers can delete any photo in `/admin`
+- **/admin** — edit event info (venue, time, wallet numbers, goal), verify চাঁদা, delete photos, manage members
 
 ## Local development
 ```bash

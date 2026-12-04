@@ -86,3 +86,7 @@ alter table contributions add column if not exists kids_under5 int not null defa
 -- (the unique index on phone still applies, but Postgres allows many NULLs)
 alter table members alter column phone drop not null;
 alter table members alter column grp drop not null;
+
+-- v5: no photo approval step — uploads appear in the album immediately; organizers can delete from /admin
+alter table photos alter column approved set default true;
+update photos set approved = true where approved = false;

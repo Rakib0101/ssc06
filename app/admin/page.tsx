@@ -7,7 +7,7 @@ import { FEES, GROUP_LABEL, WALLET_LABEL, type Group, type Wallet } from '@/lib/
 import LoginForm from './LoginForm';
 import {
   deleteContribution, deleteMember, deletePhoto, logout, saveSettings,
-  setContributionStatus, setMemberHidden, setPhotoApproved,
+  setContributionStatus, setMemberHidden,
 } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -44,7 +44,6 @@ export default async function AdminPage() {
   const paid = cs.filter((c) => c.status === 'verified');
   const sumOf = (k: 'guests' | 'kids_over5' | 'kids_under5') => paid.reduce((a, c) => a + (c[k] ?? 0), 0);
   const head = { members: paid.length, guests: sumOf('guests'), over5: sumOf('kids_over5'), under5: sumOf('kids_under5') };
-  const pendingP = ps.filter((p) => !p.approved).length;
 
   return (
     <div className="admin">
@@ -59,7 +58,7 @@ export default async function AdminPage() {
       <div className="card" style={{ padding: 16, display: 'flex', gap: 24, flexWrap: 'wrap' }}>
         <div><b>{ms.filter((m) => m.coming && !m.hidden).length}</b> জন আসছে · মোট {ms.length} এন্ট্রি</div>
         <div>যাচাইকৃত চাঁদা: <b>৳ {bnMoney(verifiedSum)}</b> (+ অফলাইন ৳ {bnMoney(settings.fund_offline)})</div>
-        <div>অপেক্ষমাণ: <b>{pendingC}</b> চাঁদা, <b>{pendingP}</b> ছবি</div>
+        <div>অপেক্ষমাণ চাঁদা: <b>{pendingC}</b> · অ্যালবামে ছবি: <b>{ps.length}</b></div>
       </div>
 
       <div className="card" style={{ padding: 16, display: 'flex', gap: 24, flexWrap: 'wrap', background: '#FFF6D6' }}>
@@ -141,14 +140,13 @@ export default async function AdminPage() {
         {ps.length === 0 && <p>এখনো কোনো ছবি আসেনি।</p>}
         <div className="grid-photos">
           {ps.map((p) => (
-            <div key={p.id} className="card" style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6, borderColor: p.approved ? '#1F4D3A' : '#D6453D' }}>
+            <div key={p.id} className="card" style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <a href={publicPhotoUrl(p.path)} target="_blank" rel="noreferrer">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={publicPhotoUrl(p.path)} alt="" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
               </a>
               <div style={{ fontSize: 13 }}>{p.caption || '—'}<br /><span className="muted3">{p.uploader || 'নাম নেই'} · {fmtDate(p.created_at)}</span></div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <form action={setPhotoApproved.bind(null, p.id, !p.approved)}><button className={`btn mini ${p.approved ? 'btn-dashed' : 'btn-navy'}`}>{p.approved ? 'লুকাও' : '✓ অনুমোদন'}</button></form>
                 <form action={deletePhoto.bind(null, p.id)}><button className="btn btn-dashed mini">মুছো</button></form>
               </div>
             </div>

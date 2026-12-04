@@ -123,3 +123,5 @@ button { font-family: inherit; }
 .admin .tbl { overflow-x: auto; border: 2px solid var(--navy); border-radius: 12px; }
 .admin .mini { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; border-width: 2px; }
 .admin .grid-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+
+.photo-track::-webkit-scrollbar { display: none; }

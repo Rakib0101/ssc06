@@ -77,12 +77,6 @@ export async function deleteContribution(id: string) {
   refresh();
 }
 
-export async function setPhotoApproved(id: string, approved: boolean) {
-  await requireAdmin();
-  await db().from('photos').update({ approved }).eq('id', id);
-  refresh();
-}
-
 export async function deletePhoto(id: string) {
   await requireAdmin();
   const sb = db();

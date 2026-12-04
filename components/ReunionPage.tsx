@@ -5,6 +5,7 @@ import { bn, bnMoney } from '@/lib/bn';
 import { FundSummary, GROUP_LABEL, Group, PublicMember, PublicPhoto, Settings } from '@/lib/types';
 import { ChandaSheet, MemberSheet, PhotoSheet, useMyMember } from './Sheets';
 import { NostalgiaGrid } from './Illustrations';
+import { PhotoSlider } from './PhotoSlider';
 
 const ACCENT = '#FFE45C';
 
@@ -32,7 +33,6 @@ const PLACEHOLDER_PHOTOS = [
   { caption: 'স্কুল পিকনিক', bg: '#E4F5EA', tilt: 2 },
   { caption: 'বিদায় অনুষ্ঠান', bg: '#FFE4EC', tilt: -2.5 },
 ];
-const PHOTO_TILTS = [-3, 2.5, 2, -2.5, 1.5, -1.5];
 
 const TILTS = [-2, 1.5, -1, 2, 0, -1.5, 1];
 const GROUP_COLOR: Record<Group, string> = { science: '#FFE45C', commerce: '#9EE0B8', arts: '#FFB3C7' };
@@ -134,8 +134,6 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
   }, [q, members]);
   const visible = showAll || q ? filtered : filtered.slice(0, 12);
 
-  const [showAllPhotos, setShowAllPhotos] = useState(false);
-  const shownPhotos = showAllPhotos ? photos : photos.slice(0, 6);
 
   const imIn = Boolean(my.saved);
 
@@ -246,9 +244,11 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
       <section id="album" className="sec" style={{ padding: '32px 20px 34px', gap: 18 }}>
         <div className="kicker">স্মৃতির অ্যালবাম</div>
         <h2 className="h2">চিনতে পারো তো?</h2>
+        {photos.length > 0 ? (
+          <PhotoSlider photos={photos} />
+        ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '18px 14px', padding: '6px 4px' }}>
-          {photos.length === 0
-            ? PLACEHOLDER_PHOTOS.map((ph) => (
+          {PLACEHOLDER_PHOTOS.map((ph) => (
                 <div key={ph.caption} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '8px 8px 12px', background: '#FFFFFF', boxShadow: '3px 5px 0 rgba(27,42,74,0.25)', border: '1px solid #D8D2C0', transform: `rotate(${ph.tilt}deg)` }}>
                   <div style={{ height: 128, background: ph.bg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
                     <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
@@ -256,17 +256,8 @@ export default function ReunionPage({ settings, members, fund, photos, storage }
                   </div>
                   <div className="galada" style={{ fontSize: 17, textAlign: 'center', lineHeight: 1.2 }}>{ph.caption}</div>
                 </div>
-              ))
-            : shownPhotos.map((ph, i) => (
-                <a key={ph.id} href={ph.url} target="_blank" rel="noreferrer" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '8px 8px 12px', background: '#FFFFFF', boxShadow: '3px 5px 0 rgba(27,42,74,0.25)', border: '1px solid #D8D2C0', transform: `rotate(${PHOTO_TILTS[i % PHOTO_TILTS.length]}deg)`, textDecoration: 'none' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={ph.url} alt={ph.caption || 'পুরনো ছবি'} loading="lazy" style={{ width: '100%', height: 128, objectFit: 'cover', display: 'block', background: '#E9E4D6' }} />
-                  <div className="galada" style={{ fontSize: 17, textAlign: 'center', lineHeight: 1.2, color: '#1B2A4A' }}>{ph.caption || '…'}</div>
-                </a>
               ))}
         </div>
-        {photos.length > 6 && !showAllPhotos && (
-          <button className="btn btn-yellow" onClick={() => setShowAllPhotos(true)}>আরও {bn(photos.length - 6)}টা ছবি দেখো</button>
         )}
         <button className="btn btn-dashed" onClick={() => setSheet('photo')}>তোমার পুরনো ছবি পাঠাও</button>
       </section>
